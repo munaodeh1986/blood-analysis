@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathDetective: محلل أنماط الدم - الطب الشرعي بالرياضيات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tajawal', sans-serif;
+        }
+
+        :root {
+            --primary-blue: #2962FF;
+            --blood-red: #F44336;
+            --math-purple: #9C27B0;
+            --evidence-yellow: #FFEB3B;
+            --science-green: #4CAF50;
+            --dark-bg: #0D1117;
+            --card-bg: #161B22;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --text-light: #FFFFFF;
+            --text-gray: #8B949E;
+            --success: #00E676;
+            --warning: #FF9100;
+            
+            --gradient-forensic: linear-gradient(135deg, #2962FF, #1A237E);
+            --gradient-blood: linear-gradient(135deg, #F44336, #D32F2F);
+            --gradient-math: linear-gradient(135deg, #9C27B0, #7B1FA2);
+            --gradient-gold: linear-gradient(135deg, #FFEB3B, #FFC107);
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 0 10px rgba(41, 98, 255, 0.5));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-forensic);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .control-btn {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .control-btn.primary {
+            background: var(--gradient-blood);
+            border-color: transparent;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-container {
+            display: grid;
+            grid-template-columns: 350px 1fr 400px;
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* لوحة معلومات الحالة */
+        .case-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .case-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .case-number {
+            background: var(--gradient-blood);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .case-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--evidence-yellow);
+        }
+
+        .case-info {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-label {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 500;
+        }
+
+        /* منطقة التلميحات */
+        .hints-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-top: 1.5rem;
+            border-left: 4px solid var(--evidence-yellow);
+        }
+
+        .hint-item {
+            background: rgba(255, 235, 59, 0.1);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 235, 59, 0.2);
+        }
+
+        .hint-title {
+            color: var(--evidence-yellow);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hint-content {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* بيانات القطرات */
+        .droplets-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-top: 1rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .droplets-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .droplet-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .droplet-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .droplet-number {
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        .droplet-size {
+            color: var(--blood-red);
+            font-weight: bold;
+        }
+
+        .droplet-info {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        /* منطقة مسرح الجريمة */
+        .crime-scene-container {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .scene-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .scene-title {
+            font-size: 1.3rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .measurement-results {
+            background: rgba(41, 98, 255, 0.1);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 1rem;
+            border: 1px solid var(--primary-blue);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        /* مسرح الجريمة */
+        .crime-scene {
+            background: #1a1a1a;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            height: 500px;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        #crimeScene {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        /* أدوات القياس */
+        .measurement-tools {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            background: var(--glass-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .tool-btn.active {
+            background: var(--gradient-forensic);
+            border-color: transparent;
+        }
+
+        .tool-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tool-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* لوحة التحليل */
+        .analysis-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-md);
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        /* حاسبة السرعة */
+        .velocity-calculator {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--math-purple);
+        }
+
+        .calculator-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: var(--evidence-yellow);
+        }
+
+        .equation-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1rem;
+            direction: ltr;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .input-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, var(--primary-blue), var(--math-purple));
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .input-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--evidence-yellow);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+
+        .result-display {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--evidence-yellow);
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-sm);
+        }
+
+        /* اختيار السلاح */
+        .weapon-selection {
+            margin-top: 2rem;
+        }
+
+        .weapon-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .weapon-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .weapon-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .weapon-card.selected {
+            border-color: var(--primary-blue);
+            background: rgba(41, 98, 255, 0.1);
+        }
+
+        .weapon-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 0.5rem;
+        }
+
+        .weapon-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        /* زر التحليل */
+        .analyze-btn {
+            background: var(--gradient-blood);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* نتائج التحليل */
+        .results-panel {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .results-panel.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        /* النافذة المنبثقة */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid var(--primary-blue);
+            box-shadow: var(--shadow-lg);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        /* تصميم متجاوب */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .weapon-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 0 1rem;
+            }
+            
+            .weapon-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .measurement-tools {
+                flex-direction: column;
+            }
+        }
+
+        /* الأنيميشن */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--math-purple);
+        }
+    </style>
+</head>
+<body>
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <svg class="logo-icon">
+                    <use href="#icon-microscope"></use>
+                </svg>
+                <span class="logo-text">محلل أنماط الدم</span>
+            </div>
+            <div class="game-controls">
+                <button class="control-btn" onclick="newCase()">
+                    🔄 حالة جديدة
+                </button>
+                <button class="control-btn" onclick="showHelp()">
+                    ❓ المساعدة
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-container">
+        <!-- لوحة معلومات الحالة -->
+        <aside class="case-panel">
+            <div class="case-header">
+                <div class="case-number" id="caseNumber">الحالة #001</div>
+                <h2 class="case-title" id="caseTitle">جريمة الفندق الفاخر</h2>
+            </div>
+            
+            <div class="case-info">
+                <div class="info-item">
+                    <span class="info-label">الموقع:</span>
+                    <span class="info-value" id="crimeLocation">فندق جراند بلازا</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">الوقت:</span>
+                    <span class="info-value" id="crimeTime">02:30 صباحاً</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">الضحية:</span>
+                    <span class="info-value" id="victimName">جون دو</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">نوع الجريمة:</span>
+                    <span class="info-value" id="crimeType">قتل</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">الصعوبة:</span>
+                    <span class="info-value" id="difficulty">⭐️⭐️☆☆☆</span>
+                </div>
+            </div>
+
+            <h3>📋 وصف الحالة</h3>
+            <div class="case-info">
+                <p id="caseDescription">
+                    تم العثور على الضحية في غرفة الفندق. تظهر أنماط دم متعددة على الجدران والأرضية.
+                    يوجد كسر في النافذة وزجاج مكسور على الأرض.
+                </p>
+            </div>
+
+            <!-- بيانات القطرات -->
+            <h3>💧 بيانات قطرات الدم</h3>
+            <div class="droplets-panel">
+                <div class="info-item">
+                    <span class="info-label">عدد القطرات:</span>
+                    <span class="info-value" id="dropletCount">8</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">متوسط الحجم:</span>
+                    <span class="info-value" id="avgDropletSize">2.4 سم</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">أقصى مسافة:</span>
+                    <span class="info-value" id="maxDistance">3.2 م</span>
+                </div>
+                
+                <div class="droplets-grid" id="dropletsGrid">
+                    <!-- بيانات القطرات تضاف بواسطة الجافاسكريبت -->
+                </div>
+            </div>
+
+            <!-- التلميحات -->
+            <h3>💡 تلميحات التحليل</h3>
+            <div class="hints-panel">
+                <div class="hint-item">
+                    <div class="hint-title">
+                        <span>🔍 تلميح 1: نمط الانتشار</span>
+                    </div>
+                    <div class="hint-content" id="hintPattern">
+                        القطرات متباعدة بشكل متوسط مع بعض القطرات الصغيرة المنتشرة.
+                    </div>
+                </div>
+                
+                <div class="hint-item">
+                    <div class="hint-title">
+                        <span>📏 تلميح 2: حجم القطرات</span>
+                    </div>
+                    <div class="hint-content" id="hintSize">
+                        معظم القطرات متوسطة الحجم (1-3 سم) مع وجود بعض القطرات الكبيرة.
+                    </div>
+                </div>
+                
+                <div class="hint-item">
+                    <div class="hint-title">
+                        <span>🎯 تلميح 3: اتجاه البقع</span>
+                    </div>
+                    <div class="hint-content" id="hintDirection">
+                        البقع تشير إلى اتجاه ضربة مائلة من الأعلى.
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- مسرح الجريمة الرئيسي -->
+        <main class="crime-scene-container">
+            <div class="scene-header">
+                <h2 class="scene-title">
+                    🩸 مسرح الجريمة - تحليل أنماط الدم
+                </h2>
+            </div>
+
+            <!-- مسرح الجريمة -->
+            <div class="crime-scene" id="crimeSceneContainer">
+                <canvas id="crimeScene" width="800" height="500"></canvas>
+            </div>
+
+            <!-- أدوات القياس -->
+            <div class="measurement-tools">
+                <button class="tool-btn active" onclick="selectTool('measure')">
+                    📏 قياس المسافة
+                </button>
+                <button class="tool-btn" onclick="selectTool('angle')">
+                    📐 قياس الزاوية
+                </button>
+                <button class="tool-btn" onclick="clearMeasurements()">
+                    🔄 إعادة القياسات
+                </button>
+                <button class="tool-btn" onclick="showAllMeasurements()">
+                    👁️ عرض جميع القياسات
+                </button>
+            </div>
+
+            <!-- نتائج القياسات -->
+            <div class="measurement-results">
+                <div class="result-item">
+                    <span>المسافة الأفقية (م):</span>
+                    <span id="horizontalDistance">--</span>
+                </div>
+                <div class="result-item">
+                    <span>المسافة الرأسية (م):</span>
+                    <span id="verticalDistance">--</span>
+                </div>
+                <div class="result-item">
+                    <span>الزاوية المقاسة (°):</span>
+                    <span id="measuredAngle">--</span>
+                </div>
+                <div class="result-item">
+                    <span>عدد القياسات:</span>
+                    <span id="measurementCount">0</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- لوحة التحليل -->
+        <aside class="analysis-panel">
+            <!-- حاسبة السرعة -->
+            <div class="velocity-calculator">
+                <div class="calculator-title">
+                    ⚡ حاسبة سرعة الضربة
+                </div>
+                <div class="equation-display">
+                    السرعة = √(9.8 × المسافة² ÷ (2 × الارتفاع))
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>المسافة الأفقية (متر)</span>
+                        <span id="distanceValue">2.5</span>
+                    </div>
+                    <input type="range" class="input-slider" id="distanceSlider" 
+                           min="0.5" max="5" step="0.1" value="2.5">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>ارتفاع المصدر (متر)</span>
+                        <span id="heightValue">1.7</span>
+                    </div>
+                    <input type="range" class="input-slider" id="heightSlider" 
+                           min="1" max="3" step="0.1" value="1.7">
+                </div>
+
+                <div class="result-display">
+                    السرعة التقديرية = <span id="velocityResult">4.2 م/ث</span>
+                </div>
+            </div>
+
+            <!-- حاسبة زاوية الاصطدام -->
+            <div class="velocity-calculator" style="border-left-color: var(--science-green);">
+                <div class="calculator-title">
+                    📐 حاسبة زاوية الاصطدام
+                </div>
+                <div class="equation-display">
+                    sin(θ) = عرض القطرة ÷ طول القطرة
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>عرض القطرة (سم)</span>
+                        <span id="widthValue">1.8</span>
+                    </div>
+                    <input type="range" class="input-slider" id="widthSlider" 
+                           min="0.5" max="4" step="0.1" value="1.8">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>طول القطرة (سم)</span>
+                        <span id="lengthValue">3.6</span>
+                    </div>
+                    <input type="range" class="input-slider" id="lengthSlider" 
+                           min="1" max="8" step="0.1" value="3.6">
+                </div>
+
+                <div class="result-display">
+                    زاوية الاصطدام = <span id="angleResult">30°</span>
+                </div>
+            </div>
+
+            <!-- اختيار السلاح -->
+            <div class="weapon-selection">
+                <h3>🔪 اختر السلاح المحتمل</h3>
+                <p style="color: var(--text-gray); margin-bottom: 1rem; font-size: 0.9rem;">
+                    استخدم التلميحات والقياسات لاختيار السلاح المناسب
+                </p>
+
+                <div class="weapon-grid" id="weaponGrid">
+                    <!-- الأسلحة تضاف بواسطة الجافاسكريبت -->
+                </div>
+            </div>
+
+            <!-- زر التحليل -->
+            <button class="analyze-btn" id="analyzeBtn" onclick="analyzeCase()">
+                🔍 تحليل القضية
+            </button>
+
+            <!-- نتائج التحليل -->
+            <div class="results-panel" id="resultsPanel">
+                <h3>📊 نتائج التحليل</h3>
+                <div class="info-item">
+                    <span class="info-label">السلاح المختار:</span>
+                    <span class="info-value" id="selectedWeaponResult">--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">السلاح الصحيح:</span>
+                    <span class="info-value" id="correctWeaponResult">--</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">سرعة الضربة:</span>
+                    <span class="info-value" id="calculatedVelocity">-- م/ث</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">زاوية الاصطدام:</span>
+                    <span class="info-value" id="calculatedAngle">--°</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">دقة التحليل:</span>
+                    <span class="info-value" id="analysisAccuracy">--%</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">التقييم:</span>
+                    <span class="info-value" id="analysisGrade">--</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- نافذة المساعدة -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <h2 style="color: var(--evidence-yellow); margin-bottom: 1rem;">🎮 كيفية اللعب</h2>
+            
+            <div class="hint-item" style="margin-bottom: 1rem;">
+                <div class="hint-title">1. تحليل مسرح الجريمة</div>
+                <div class="hint-content">
+                    - اللعبة تعطيك بقع دم محددة مسبقاً
+                    - استخدم أدوات القياس لأخذ المسافات
+                    - انقر وسحب بين بقع الدم لقياس المسافة
+                </div>
+            </div>
+            
+            <div class="hint-item" style="margin-bottom: 1rem;">
+                <div class="hint-title">2. قراءة التلميحات</div>
+                <div class="hint-content">
+                    - اقرأ تلميحات نمط الانتشار
+                    - انتبه لحجم وعدد القطرات
+                    - استخدم بيانات القطرات في التحليل
+                </div>
+            </div>
+            
+            <div class="hint-item" style="margin-bottom: 1rem;">
+                <div class="hint-title">3. استخدام الحاسبات</div>
+                <div class="hint-content">
+                    - أدخل القياسات في حاسبة السرعة
+                    - احسب زاوية الاصطدام من أبعاد القطرات
+                    - استخدم النتائج لاختيار السلاح المناسب
+                </div>
+            </div>
+            
+            <div class="hint-item" style="margin-bottom: 1.5rem;">
+                <div class="hint-title">4. اختيار السلاح</div>
+                <div class="hint-content">
+                    - كل سلاح له سرعة ونمط مختلف
+                    - استخدم التلميحات والقياسات
+                    - اختر السلاح الذي يتناسب مع جميع الأدلة
+                </div>
+            </div>
+            
+            <button class="analyze-btn" onclick="closeHelp()" style="margin-top: 0;">
+                👍 فهمت
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة النتائج -->
+    <div class="modal" id="resultsModal">
+        <div class="modal-content">
+            <div class="case-header">
+                <div class="case-number">🎉 تحليل مكتمل</div>
+                <h2 class="case-title" id="modalTitle">نتائج التحليل</h2>
+            </div>
+            
+            <div class="case-info" style="margin-bottom: 1.5rem;">
+                <div class="info-item">
+                    <span class="info-label">دقة التحليل:</span>
+                    <span class="info-value" id="modalAccuracy">85%</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">النقاط المكتسبة:</span>
+                    <span class="info-value" id="modalPoints">+250 نقطة</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">التقييم:</span>
+                    <span class="info-value" id="modalGrade">ممتاز</span>
+                </div>
+            </div>
+            
+            <div class="hint-item">
+                <div class="hint-title">📝 ملاحظات التحليل</div>
+                <div class="hint-content" id="modalNotes">
+                    تحليل جيد! قياسات دقيقة وتحديد صحيح للسلاح.
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button class="control-btn" onclick="closeResults()" style="flex: 1;">
+                    عرض التفاصيل
+                </button>
+                <button class="control-btn primary" onclick="newCase()" style="flex: 1;">
+                    حالة جديدة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== قاعدة بيانات الحالات ====================
+        const crimeCases = [
+            {
+                id: 1,
+                number: "001",
+                title: "جريمة الفندق الفاخر",
+                location: "فندق جراند بلازا",
+                time: "02:30 صباحاً",
+                victim: "جون دو",
+                type: "قتل",
+                difficulty: "⭐️⭐️☆☆☆",
+                description: "تم العثور على الضحية في غرفة الفندق. تظهر أنماط دم متعددة على الجدران والأرضية. يوجد كسر في النافذة وزجاج مكسور على الأرض.",
+                correctWeapon: "baseballBat",
+                droplets: 8,
+                avgSize: 2.4,
+                maxDistance: 3.2,
+                velocityRange: "10-20 م/ث",
+                angleRange: "30-60 درجة",
+                
+                hints: {
+                    pattern: "القطرات متباعدة بشكل متوسط مع بعض القطرات الصغيرة المنتشرة. النمط يشير إلى سرعة متوسطة.",
+                    size: "معظم القطرات متوسطة الحجم (1-3 سم) مع وجود بعض القطرات الكبيرة (3-4 سم).",
+                    direction: "البقع تشير إلى اتجاه ضربة مائلة من الأعلى بزاوية 45-60 درجة."
+                },
+                
+                bloodPatterns: [
+                    { x: 300, y: 200, size: 3.2, type: "medium" },
+                    { x: 350, y: 180, size: 2.8, type: "medium" },
+                    { x: 400, y: 220, size: 1.5, type: "small" },
+                    { x: 280, y: 250, size: 3.5, type: "large" },
+                    { x: 320, y: 300, size: 2.2, type: "medium" },
+                    { x: 380, y: 280, size: 1.8, type: "small" },
+                    { x: 420, y: 260, size: 2.6, type: "medium" },
+                    { x: 360, y: 320, size: 3.0, type: "medium" }
+                ]
+            },
+            
+            {
+                id: 2,
+                number: "002",
+                title: "حادثة الشقة المغلقة",
+                location: "شقة الطابق الثالث",
+                time: "11:45 مساءً",
+                victim: "سارة سميث",
+                type: "قتل",
+                difficulty: "⭐️⭐️⭐️☆☆",
+                description: "الجثة في غرفة النوم. بقع دم على السقف والجدران تشير إلى ضربات متعددة من أعلى.",
+                correctWeapon: "hammer",
+                droplets: 12,
+                avgSize: 1.8,
+                maxDistance: 4.5,
+                velocityRange: "15-25 م/ث",
+                angleRange: "60-90 درجة",
+                
+                hints: {
+                    pattern: "قطرات صغيرة متناثرة على مساحة واسعة. نمط يشير إلى سرعة عالية وتناثر.",
+                    size: "معظم القطرات صغيرة (0.5-2 سم) مع قطرات دقيقة متناثرة.",
+                    direction: "بقع على السقف تشير إلى ضربات عمودية من الأعلى."
+                },
+                
+                bloodPatterns: [
+                    { x: 200, y: 100, size: 1.2, type: "small" },
+                    { x: 250, y: 120, size: 0.8, type: "small" },
+                    { x: 300, y: 90, size: 1.5, type: "small" },
+                    { x: 350, y: 110, size: 1.0, type: "small" },
+                    { x: 400, y: 130, size: 0.7, type: "small" },
+                    { x: 180, y: 180, size: 1.8, type: "small" },
+                    { x: 220, y: 200, size: 1.3, type: "small" },
+                    { x: 280, y: 190, size: 1.1, type: "small" },
+                    { x: 320, y: 210, size: 0.9, type: "small" },
+                    { x: 380, y: 180, size: 1.6, type: "small" },
+                    { x: 420, y: 200, size: 1.4, type: "small" },
+                    { x: 350, y: 250, size: 2.0, type: "medium" }
+                ]
+            },
+            
+            {
+                id: 3,
+                number: "003",
+                title: "جريمة المخزن القديم",
+                location: "مخزن المستودع",
+                time: "03:15 صباحاً",
+                victim: "مايكل جونسون",
+                type: "اعتداء",
+                difficulty: "⭐️⭐️☆☆☆",
+                description: "العثور على الضحية بين الصناديق. بقع دم قليلة ولكن كبيرة الحجم على الأرضية.",
+                correctWeapon: "pipe",
+                droplets: 5,
+                avgSize: 3.5,
+                maxDistance: 1.2,
+                velocityRange: "8-15 م/ث",
+                angleRange: "20-50 درجة",
+                
+                hints: {
+                    pattern: "بقع قليلة ولكن كبيرة الحجم متجمعة في منطقة صغيرة. تشير إلى ضربات مباشرة.",
+                    size: "قطرات كبيرة (3-5 سم) مع حواف غير منتظمة.",
+                    direction: "البقع على الأرض فقط تشير إلى ضربات أفقية منخفضة."
+                },
+                
+                bloodPatterns: [
+                    { x: 300, y: 300, size: 4.0, type: "large" },
+                    { x: 320, y: 320, size: 3.8, type: "large" },
+                    { x: 280, y: 310, size: 3.2, type: "large" },
+                    { x: 310, y: 290, size: 4.5, type: "large" },
+                    { x: 290, y: 330, size: 3.0, type: "large" }
+                ]
+            },
+            
+            {
+                id: 4,
+                number: "004",
+                title: "حادثة المختبر",
+                location: "مختبر الجامعة",
+                time: "08:30 مساءً",
+                victim: "د. أحمد الخالدي",
+                type: "قتل",
+                difficulty: "⭐️⭐️⭐️⭐️☆",
+                description: "الجثة في المختبر الكيميائي. أنماط دم معقدة مع مواد كيميائية مختلطة.",
+                correctWeapon: "knife",
+                droplets: 15,
+                avgSize: 1.2,
+                maxDistance: 2.8,
+                velocityRange: "2-10 م/ث",
+                angleRange: "10-40 درجة",
+                
+                hints: {
+                    pattern: "أنماط خطية مع قطرات متوسطة الحجم على طول مسار. تشير إلى ضربات متتالية.",
+                    size: "قطرات متوسطة وصغيرة (1-2 سم) بانتظام على طول الخط.",
+                    direction: "نمط خطي مستقيم يشير إلى حركة أفقية منتظمة."
+                },
+                
+                bloodPatterns: [
+                    { x: 200, y: 250, size: 1.5, type: "medium" },
+                    { x: 230, y: 240, size: 1.2, type: "small" },
+                    { x: 260, y: 230, size: 1.8, type: "medium" },
+                    { x: 290, y: 220, size: 1.0, type: "small" },
+                    { x: 320, y: 210, size: 1.4, type: "medium" },
+                    { x: 350, y: 200, size: 1.6, type: "medium" },
+                    { x: 380, y: 190, size: 1.1, type: "small" },
+                    { x: 410, y: 180, size: 1.3, type: "medium" },
+                    { x: 440, y: 170, size: 1.7, type: "medium" },
+                    { x: 470, y: 160, size: 1.2, type: "small" },
+                    { x: 500, y: 150, size: 1.5, type: "medium" },
+                    { x: 210, y: 280, size: 2.0, type: "large" },
+                    { x: 240, y: 270, size: 1.8, type: "medium" },
+                    { x: 270, y: 260, size: 1.4, type: "medium" },
+                    { x: 300, y: 250, size: 1.6, type: "medium" }
+                ]
+            }
+        ];
+
+        // ==================== قاعدة بيانات الأسلحة ====================
+        const weapons = [
+            {
+                id: "knife",
+                name: "سكين",
+                velocity: "2-10 م/ث",
+                pattern: "تناثر بسيط، أنماط خطية",
+                droplets: "متوسطة الحجم، قليلة العدد",
+                distance: "قصيرة (أقل من 2م)",
+                usage: "طعنات متتالية، ضربات قريبة",
+                description: "يسبب جروح عميقة مع تناثر دم محدود"
+            },
+            {
+                id: "baseballBat",
+                name: "مضرب بيسبول",
+                velocity: "10-20 م/ث",
+                pattern: "رذاذ متوسط، تناثر واسع",
+                droplets: "متوسطة إلى كبيرة، متوسطة العدد",
+                distance: "متوسطة (2-4م)",
+                usage: "ضربات دوارة، قوة انتشار كبيرة",
+                description: "يسبب كسور مع تناثر دم على مساحة واسعة"
+            },
+            {
+                id: "hammer",
+                name: "مطرقة",
+                velocity: "15-25 م/ث",
+                pattern: "رذاذ عالي السرعة، قطرات دقيقة",
+                droplets: "صغيرة الحجم، كبيرة العدد",
+                distance: "طويلة (3-5م)",
+                usage: "ضربات ساحقة من الأعلى",
+                description: "يسبب إصابات مخترقة مع تناثر ناعم"
+            },
+            {
+                id: "pipe",
+                name: "أنبوب حديدي",
+                velocity: "8-15 م/ث",
+                pattern: "خطي مع تناثر جانبي",
+                droplets: "كبيرة الحجم، قليلة العدد",
+                distance: "متوسطة (1-3م)",
+                usage: "ضربات أفقية قوية",
+                description: "يسبب كدمات مع بقع دم كبيرة مركزة"
+            },
+            {
+                id: "axe",
+                name: "فأس",
+                velocity: "12-22 م/ث",
+                pattern: "قطع مع رذاذ عالي",
+                droplets: "مختلطة، كبيرة وصغيرة",
+                distance: "متوسطة إلى طويلة",
+                usage: "ضربات قطع قوية",
+                description: "يسبب جروح قطعية مع تناثر عنيف"
+            },
+            {
+                id: "pistol",
+                name: "مسدس",
+                velocity: "300-500 م/ث",
+                pattern: "رذاذ خلفي عالي السرعة",
+                droplets: "صغيرة جداً، كثيفة العدد",
+                distance: "طويلة جداً",
+                usage: "طلقات نارية",
+                description: "يسبب رذاذ دم خلفي عالي السرعة"
+            },
+            {
+                id: "rifle",
+                name: "بندقية",
+                velocity: "700-900 م/ث",
+                pattern: "رذاذ أمامي وخلفي",
+                droplets: "متناهية الصغر، كثيفة",
+                distance: "طويلة جداً",
+                usage: "طلقات نارية عالية السرعة",
+                description: "يسبب أنماط دم معقدة ومتناثرة"
+            },
+            {
+                id: "glassBottle",
+                name: "زجاجة",
+                velocity: "5-12 م/ث",
+                pattern: "قطع حادة مع تناثر",
+                droplets: "متوسطة، حواف حادة",
+                distance: "قصيرة",
+                usage: "كسر وطعن",
+                description: "يسبب جروح قطعية مع زجاج مكسور"
+            },
+            {
+                id: "crowbar",
+                name: "عتلة",
+                velocity: "10-18 م/ث",
+                pattern: "نفاثة خطية مع تناثر",
+                droplets: "متوسطة الحجم",
+                distance: "متوسطة",
+                usage: "رفع وكسر وضرب",
+                description: "يسبب كسور مع تناثر خطي"
+            },
+            {
+                id: "sharpTool",
+                name: "أداة حادة",
+                velocity: "3-8 م/ث",
+                pattern: "تناثر محدود، خطوط",
+                droplets: "كبيرة، قليلة",
+                distance: "قصيرة جداً",
+                usage: "قطع وجرح",
+                description: "يسبب جروح عميقة مع دم محدود"
+            }
+        ];
+
+        // ==================== حالة اللعبة ====================
+        let currentCase = null;
+        let selectedWeapon = null;
+        let currentTool = 'measure';
+        let measurements = [];
+        let isDrawing = false;
+        let startX = 0;
+        let startY = 0;
+        let currentMeasurement = null;
+
+        // ==================== عناصر DOM ====================
+        const canvas = document.getElementById('crimeScene');
+        const ctx = canvas.getContext('2d');
+        const weaponGrid = document.getElementById('weaponGrid');
+        const dropletsGrid = document.getElementById('dropletsGrid');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultsPanel = document.getElementById('resultsPanel');
+        const helpModal = document.getElementById('helpModal');
+        const resultsModal = document.getElementById('resultsModal');
+
+        // ==================== تهيئة اللعبة ====================
+        function initGame() {
+            resizeCanvas();
+            loadRandomCase();
+            setupWeapons();
+            setupCalculators();
+            setupEventListeners();
+            drawScene();
+        }
+
+        // ==================== تحميل حالة عشوائية ====================
+        function loadRandomCase() {
+            const randomIndex = Math.floor(Math.random() * crimeCases.length);
+            currentCase = crimeCases[randomIndex];
+            updateCaseUI();
+            resetMeasurements();
+            drawScene();
+        }
+
+        // ==================== تحديث واجهة الحالة ====================
+        function updateCaseUI() {
+            if (!currentCase) return;
+            
+            // تحديث معلومات الحالة
+            document.getElementById('caseNumber').textContent = `الحالة #${currentCase.number}`;
+            document.getElementById('caseTitle').textContent = currentCase.title;
+            document.getElementById('crimeLocation').textContent = currentCase.location;
+            document.getElementById('crimeTime').textContent = currentCase.time;
+            document.getElementById('victimName').textContent = currentCase.victim;
+            document.getElementById('crimeType').textContent = currentCase.type;
+            document.getElementById('difficulty').textContent = currentCase.difficulty;
+            document.getElementById('caseDescription').textContent = currentCase.description;
+            
+            // تحديث بيانات القطرات
+            document.getElementById('dropletCount').textContent = currentCase.droplets;
+            document.getElementById('avgDropletSize').textContent = `${currentCase.avgSize} سم`;
+            document.getElementById('maxDistance').textContent = `${currentCase.maxDistance} م`;
+            
+            // تحديث التلميحات
+            document.getElementById('hintPattern').textContent = currentCase.hints.pattern;
+            document.getElementById('hintSize').textContent = currentCase.hints.size;
+            document.getElementById('hintDirection').textContent = currentCase.hints.direction;
+            
+            // تحديث شبكة القطرات
+            updateDropletsGrid();
+            
+            // إعادة تعيين السلاح المختار
+            selectedWeapon = null;
+            updateWeaponSelection();
+            
+            // إخفاء النتائج السابقة
+            resultsPanel.classList.remove('active');
+            analyzeBtn.disabled = false;
+        }
+
+        // ==================== تحديث شبكة القطرات ====================
+        function updateDropletsGrid() {
+            dropletsGrid.innerHTML = '';
+            
+            if (!currentCase || !currentCase.bloodPatterns) return;
+            
+            currentCase.bloodPatterns.forEach((droplet, index) => {
+                const card = document.createElement('div');
+                card.className = 'droplet-card';
+                card.innerHTML = `
+                    <div class="droplet-header">
+                        <span class="droplet-number">قطرة ${index + 1}</span>
+                        <span class="droplet-size">${droplet.size}سم</span>
+                    </div>
+                    <div class="droplet-info">
+                        ${droplet.type === 'small' ? 'صغيرة' : 
+                          droplet.type === 'medium' ? 'متوسطة' : 'كبيرة'}
+                    </div>
+                `;
+                dropletsGrid.appendChild(card);
+            });
+        }
+
+        // ==================== إعداد الأسلحة ====================
+        function setupWeapons() {
+            weaponGrid.innerHTML = '';
+            
+            weapons.forEach(weapon => {
+                const card = document.createElement('div');
+                card.className = 'weapon-card';
+                card.setAttribute('data-weapon', weapon.id);
+                card.innerHTML = `
+                    <div class="weapon-name">${weapon.name}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-gray); margin: 0.25rem 0;">
+                        ${weapon.velocity}
+                    </div>
+                    <div style="font-size: 0.7rem; color: var(--text-gray);">
+                        ${weapon.pattern.split('،')[0]}
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => selectWeapon(weapon.id));
+                weaponGrid.appendChild(card);
+            });
+        }
+
+        // ==================== اختيار السلاح ====================
+        function selectWeapon(weaponId) {
+            selectedWeapon = weaponId;
+            updateWeaponSelection();
+            updateAnalyzeButton();
+        }
+
+        // ==================== تحديث اختيار السلاح ====================
+        function updateWeaponSelection() {
+            document.querySelectorAll('.weapon-card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.getAttribute('data-weapon') === selectedWeapon) {
+                    card.classList.add('selected');
+                }
+            });
+        }
+
+        // ==================== تحديث زر التحليل ====================
+        function updateAnalyzeButton() {
+            const hasMeasurements = measurements.length > 0;
+            analyzeBtn.disabled = !selectedWeapon || !hasMeasurements;
+        }
+
+        // ==================== إعداد الحاسبات ====================
+        function setupCalculators() {
+            const distanceSlider = document.getElementById('distanceSlider');
+            const heightSlider = document.getElementById('heightSlider');
+            const widthSlider = document.getElementById('widthSlider');
+            const lengthSlider = document.getElementById('lengthSlider');
+            
+            // حاسبة السرعة
+            distanceSlider.addEventListener('input', updateVelocityCalculator);
+            heightSlider.addEventListener('input', updateVelocityCalculator);
+            
+            // حاسبة الزاوية
+            widthSlider.addEventListener('input', updateAngleCalculator);
+            lengthSlider.addEventListener('input', updateAngleCalculator);
+            
+            // القيم الأولية
+            updateVelocityCalculator();
+            updateAngleCalculator();
+        }
+
+        // ==================== تحديث حاسبة السرعة ====================
+        function updateVelocityCalculator() {
+            const distance = parseFloat(document.getElementById('distanceSlider').value);
+            const height = parseFloat(document.getElementById('heightSlider').value);
+            
+            document.getElementById('distanceValue').textContent = distance.toFixed(1);
+            document.getElementById('heightValue').textContent = height.toFixed(1);
+            
+            const velocity = calculateVelocity(distance, height);
+            document.getElementById('velocityResult').textContent = `${velocity.toFixed(1)} م/ث`;
+        }
+
+        // ==================== تحديث حاسبة الزاوية ====================
+        function updateAngleCalculator() {
+            const width = parseFloat(document.getElementById('widthSlider').value);
+            const length = parseFloat(document.getElementById('lengthSlider').value);
+            
+            document.getElementById('widthValue').textContent = width.toFixed(1);
+            document.getElementById('lengthValue').textContent = length.toFixed(1);
+            
+            const angle = calculateImpactAngle(width, length);
+            document.getElementById('angleResult').textContent = `${angle}°`;
+        }
+
+        // ==================== حساب السرعة ====================
+        function calculateVelocity(distance, height) {
+            const g = 9.8;
+            return Math.sqrt(g * Math.pow(distance, 2) / (2 * height));
+        }
+
+        // ==================== حساب زاوية الاصطدام ====================
+        function calculateImpactAngle(width, length) {
+            if (length === 0) return 0;
+            const ratio = width / length;
+            const angleRad = Math.asin(Math.min(ratio, 1));
+            return Math.round(angleRad * 180 / Math.PI);
+        }
+
+        // ==================== إعداد مستمعي الأحداث ====================
+        function setupEventListeners() {
+            // تغيير حجم النافذة
+            window.addEventListener('resize', resizeCanvas);
+            
+            // أحداث الكانفاس
+            canvas.addEventListener('mousedown', startMeasurement);
+            canvas.addEventListener('mousemove', drawMeasurement);
+            canvas.addEventListener('mouseup', endMeasurement);
+            canvas.addEventListener('mouseleave', endMeasurement);
+        }
+
+        // ==================== تغيير حجم الكانفاس ====================
+        function resizeCanvas() {
+            const container = document.getElementById('crimeSceneContainer');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            drawScene();
+        }
+
+        // ==================== اختيار أداة ====================
+        function selectTool(tool) {
+            currentTool = tool;
+            
+            // تحديث أزرار الأدوات
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // ==================== بدء القياس ====================
+        function startMeasurement(e) {
+            if (currentTool !== 'measure') return;
+            
+            const rect = canvas.getBoundingClientRect();
+            startX = e.clientX - rect.left;
+            startY = e.clientY - rect.top;
+            
+            isDrawing = true;
+            currentMeasurement = {
+                startX, startY,
+                endX: startX, endY: startY
+            };
+            measurements.push(currentMeasurement);
+            
+            updateMeasurementUI();
+            drawScene();
+        }
+
+        // ==================== رسم القياس ====================
+        function drawMeasurement(e) {
+            if (!isDrawing || !currentMeasurement) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            currentMeasurement.endX = e.clientX - rect.left;
+            currentMeasurement.endY = e.clientY - rect.top;
+            
+            drawScene();
+        }
+
+        // ==================== إنهاء القياس ====================
+        function endMeasurement() {
+            if (!isDrawing) return;
+            
+            isDrawing = false;
+            currentMeasurement = null;
+            
+            updateMeasurementUI();
+            updateAnalyzeButton();
+        }
+
+        // ==================== تحديث واجهة القياسات ====================
+        function updateMeasurementUI() {
+            document.getElementById('measurementCount').textContent = measurements.length;
+            
+            if (measurements.length > 0) {
+                const last = measurements[measurements.length - 1];
+                const dx = (last.endX - last.startX) / 100; // تحويل بكسل إلى متر
+                const dy = (last.endY - last.startY) / 100;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                document.getElementById('horizontalDistance').textContent = Math.abs(dx).toFixed(2);
+                document.getElementById('verticalDistance').textContent = Math.abs(dy).toFixed(2);
+                document.getElementById('measuredAngle').textContent = Math.abs(angle).toFixed(1);
+            }
+        }
+
+        // ==================== رسم المشهد ====================
+        function drawScene() {
+            // مسح الكانفاس
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // رسم الخلفية
+            drawBackground();
+            
+            // رسم بقع الدم (المعدة مسبقاً)
+            drawBloodPatterns();
+            
+            // رسم القياسات
+            drawMeasurements();
+            
+            // رسم القياس الحالي
+            if (isDrawing && currentMeasurement) {
+                drawCurrentMeasurement();
+            }
+        }
+
+        // ==================== رسم الخلفية ====================
+        function drawBackground() {
+            // لون الخلفية
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // رسم الشبكة
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            
+            const gridSize = 50;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // رسم حدود مسرح الجريمة
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+            
+            // إضافة نص "مسرح الجريمة"
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('مسرح الجريمة', canvas.width / 2, 15);
+            
+            // رسم جثة الضحية
+            drawVictim();
+        }
+
+        // ==================== رسم جثة الضحية ====================
+        function drawVictim() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // رسم الجسم
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY, 40, 60, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // إضافة علامة الجثة
+            ctx.fillStyle = 'rgba(255, 0, 0, 0.5)';
+            ctx.font = '24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('☠️', centerX, centerY + 8);
+            
+            // إضافة نص
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.font = '12px Arial';
+            ctx.fillText('الجثة', centerX, centerY + 80);
+        }
+
+        // ==================== رسم بقع الدم المعدة مسبقاً ====================
+        function drawBloodPatterns() {
+            if (!currentCase || !currentCase.bloodPatterns) return;
+            
+            currentCase.bloodPatterns.forEach(droplet => {
+                drawBloodDroplet(droplet);
+            });
+        }
+
+        // ==================== رسم بقعة دم ====================
+        function drawBloodDroplet(droplet) {
+            const scale = 10; // تحويل سم إلى بكسل
+            const size = droplet.size * scale;
+            const x = droplet.x;
+            const y = droplet.y;
+            
+            // القطرة الرئيسية
+            ctx.fillStyle = 'rgba(244, 67, 54, 0.9)';
+            ctx.beginPath();
+            
+            if (droplet.type === 'small') {
+                ctx.arc(x, y, size/3, 0, Math.PI * 2);
+            } else if (droplet.type === 'medium') {
+                ctx.ellipse(x, y, size/2, size/3, 0, 0, Math.PI * 2);
+            } else { // large
+                ctx.ellipse(x, y, size, size/2, Math.PI/4, 0, Math.PI * 2);
+            }
+            
+            ctx.fill();
+            
+            // إضافة تأثير ثلاثي الأبعاد
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.arc(x - size/4, y - size/4, size/8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // ==================== رسم القياسات ====================
+        function drawMeasurements() {
+            measurements.forEach(measure => {
+                drawMeasurementLine(measure);
+            });
+        }
+
+        // ==================== رسم قياس ====================
+        function drawMeasurementLine(measure) {
+            const { startX, startY, endX, endY } = measure;
+            
+            // الخط
+            ctx.strokeStyle = '#4CAF50';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // النقاط الطرفية
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.arc(startX, startY, 5, 0, Math.PI * 2);
+            ctx.arc(endX, endY, 5, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // كتابة المسافة
+            const dx = endX - startX;
+            const dy = endY - startY;
+            const distancePx = Math.sqrt(dx * dx + dy * dy);
+            const distanceM = (distancePx / 100).toFixed(2);
+            
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                `${distanceM} م`,
+                (startX + endX) / 2,
+                (startY + endY) / 2 - 10
+            );
+        }
+
+        // ==================== رسم القياس الحالي ====================
+        function drawCurrentMeasurement() {
+            if (!currentMeasurement) return;
+            
+            drawMeasurementLine(currentMeasurement);
+        }
+
+        // ==================== إعادة تعيين القياسات ====================
+        function resetMeasurements() {
+            measurements = [];
+            updateMeasurementUI();
+            updateAnalyzeButton();
+            drawScene();
+        }
+
+        // ==================== عرض جميع القياسات ====================
+        function showAllMeasurements() {
+            alert(`عدد القياسات: ${measurements.length}\n\nقم بقياس المسافات بين بقع الدم لتحليل السرعة والزاوية.`);
+        }
+
+        // ==================== تحليل القضية ====================
+        function analyzeCase() {
+            if (!selectedWeapon || measurements.length === 0) {
+                alert('⚠️ الرجاء اختيار سلاح وأخذ قياسات أولاً!');
+                return;
+            }
+            
+            // جمع البيانات
+            const avgDistance = calculateAverageDistance();
+            const avgAngle = calculateAverageAngle();
+            const calculatedVelocity = calculateVelocity(avgDistance, 1.7); // ارتفاع افتراضي
+            
+            // حساب الدقة
+            const accuracy = calculateAccuracy(calculatedVelocity, avgAngle);
+            
+            // عرض النتائج
+            showResults(accuracy, calculatedVelocity, avgAngle);
+        }
+
+        // ==================== حساب متوسط المسافة ====================
+        function calculateAverageDistance() {
+            if (measurements.length === 0) return 0;
+            
+            let totalDistance = 0;
+            measurements.forEach(measure => {
+                const dx = measure.endX - measure.startX;
+                const dy = measure.endY - measure.startY;
+                const distancePx = Math.sqrt(dx * dx + dy * dy);
+                totalDistance += distancePx / 100; // تحويل بكسل إلى متر
+            });
+            
+            return totalDistance / measurements.length;
+        }
+
+        // ==================== حساب متوسط الزاوية ====================
+        function calculateAverageAngle() {
+            if (measurements.length === 0) return 45;
+            
+            let totalAngle = 0;
+            measurements.forEach(measure => {
+                const dx = measure.endX - measure.startX;
+                const dy = measure.endY - measure.startY;
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                totalAngle += Math.abs(angle);
+            });
+            
+            return totalAngle / measurements.length;
+        }
+
+        // ==================== حساب الدقة ====================
+        function calculateAccuracy(velocity, angle) {
+            if (!currentCase) return 0;
+            
+            let accuracy = 50; // دقة أساسية
+            
+            // مقارنة السلاح
+            if (selectedWeapon === currentCase.correctWeapon) {
+                accuracy += 30;
+            }
+            
+            // مقارنة السرعة
+            const velocityMatch = checkVelocityMatch(velocity);
+            accuracy += velocityMatch * 10;
+            
+            // مقارنة الزاوية
+            const angleMatch = checkAngleMatch(angle);
+            accuracy += angleMatch * 10;
+            
+            // مكافأة على عدد القياسات
+            const measurementBonus = Math.min(measurements.length * 2, 10);
+            accuracy += measurementBonus;
+            
+            return Math.min(100, Math.round(accuracy));
+        }
+
+        // ==================== التحقق من تطابق السرعة ====================
+        function checkVelocityMatch(calculatedVelocity) {
+            if (!currentCase || !currentCase.velocityRange) return 0;
+            
+            const range = currentCase.velocityRange;
+            const [min, max] = range.split('-').map(v => parseFloat(v));
+            
+            if (calculatedVelocity >= min && calculatedVelocity <= max) {
+                return 1;
+            } else if (Math.abs(calculatedVelocity - (min + max) / 2) < 5) {
+                return 0.5;
+            }
+            
+            return 0;
+        }
+
+        // ==================== التحقق من تطابق الزاوية ====================
+        function checkAngleMatch(calculatedAngle) {
+            if (!currentCase || !currentCase.angleRange) return 0;
+            
+            const range = currentCase.angleRange;
+            const [min, max] = range.split('-').map(v => parseFloat(v));
+            
+            if (calculatedAngle >= min && calculatedAngle <= max) {
+                return 1;
+            } else if (Math.abs(calculatedAngle - (min + max) / 2) < 15) {
+                return 0.5;
+            }
+            
+            return 0;
+        }
+
+        // ==================== عرض النتائج ====================
+        function showResults(accuracy, velocity, angle) {
+            const selectedWeaponObj = weapons.find(w => w.id === selectedWeapon);
+            const correctWeaponObj = weapons.find(w => w.id === currentCase.correctWeapon);
+            
+            // تحديث لوحة النتائج
+            document.getElementById('selectedWeaponResult').textContent = selectedWeaponObj.name;
+            document.getElementById('correctWeaponResult').textContent = correctWeaponObj.name;
+            document.getElementById('calculatedVelocity').textContent = `${velocity.toFixed(1)} م/ث`;
+            document.getElementById('calculatedAngle').textContent = `${angle.toFixed(1)}°`;
+            document.getElementById('analysisAccuracy').textContent = `${accuracy}%`;
+            
+            // تحديد التقييم
+            let grade = '';
+            if (accuracy >= 90) grade = 'ممتاز 🏆';
+            else if (accuracy >= 80) grade = 'جيد جداً 👍';
+            else if (accuracy >= 70) grade = 'جيد 👌';
+            else if (accuracy >= 60) grade = 'مقبول 👏';
+            else grade = 'يحتاج تحسين 💪';
+            
+            document.getElementById('analysisGrade').textContent = grade;
+            
+            // إظهار النتائج
+            resultsPanel.classList.add('active');
+            analyzeBtn.disabled = true;
+            
+            // إظهار النافذة المنبثقة
+            showResultsModal(accuracy, selectedWeaponObj, correctWeaponObj);
+        }
+
+        // ==================== إظهار نافذة النتائج ====================
+        function showResultsModal(accuracy, selectedWeapon, correctWeapon) {
+            document.getElementById('modalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('modalPoints').textContent = `+${Math.round(accuracy * 2.5)} نقطة`;
+            
+            let grade = '';
+            if (accuracy >= 90) grade = 'ممتاز 🏆';
+            else if (accuracy >= 80) grade = 'جيد جداً 👍';
+            else if (accuracy >= 70) grade = 'جيد 👌';
+            else if (accuracy >= 60) grade = 'مقبول 👏';
+            else grade = 'يحتاج تحسين 💪';
+            
+            document.getElementById('modalGrade').textContent = grade;
+            
+            // ملاحظات التحليل
+            let notes = '';
+            if (selectedWeapon.id === correctWeapon.id) {
+                notes = '✅ تحديد صحيح للسلاح! تحليل ممتاز لأنماط الدم.';
+            } else {
+                notes = `❌ السلاح المختار غير صحيح.\nالسلاح الصحيح هو: ${correctWeapon.name}`;
+            }
+            
+            if (accuracy >= 80) {
+                notes += '\n✅ قياسات دقيقة وحسابات صحيحة.';
+            } else if (accuracy >= 60) {
+                notes += '\n⚠️ يمكنك تحسين الدقة بأخذ مزيد من القياسات.';
+            } else {
+                notes += '\n❌ تحتاج إلى إعادة تحليل الأنماط والقياسات.';
+            }
+            
+            document.getElementById('modalNotes').textContent = notes;
+            resultsModal.classList.add('active');
+        }
+
+        // ==================== إغلاق النتائج ====================
+        function closeResults() {
+            resultsModal.classList.remove('active');
+        }
+
+        // ==================== حالة جديدة ====================
+        function newCase() {
+            closeResults();
+            loadRandomCase();
+        }
+
+        // ==================== إظهار المساعدة ====================
+        function showHelp() {
+            helpModal.classList.add('active');
+        }
+
+        // ==================== إغلاق المساعدة ====================
+        function closeHelp() {
+            helpModal.classList.remove('active');
+        }
+
+        // ==================== بدء اللعبة ====================
+        window.addEventListener('load', initGame);
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>
